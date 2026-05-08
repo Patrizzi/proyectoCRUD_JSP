@@ -17,3 +17,4 @@ nb-configuration.xml
 
 # Database files (opcional, por si no quieres subir la BD local) #
 # *.sql
+/proyecto_ejemplo_guia/ProyectoCRUD_JSP/nbproject/private/
