@@ -1,101 +1,87 @@
--- phpMyAdmin SQL Dump
--- version 5.2.1
--- https://www.phpmyadmin.net/
---
--- Servidor: 127.0.0.1
--- Tiempo de generación: 08-05-2026 a las 16:15:46
--- Versión del servidor: 10.4.32-MariaDB
--- Versión de PHP: 8.2.12
-
-SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
-START TRANSACTION;
-SET time_zone = "+00:00";
-
-
-/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
-/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
-/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
-/*!40101 SET NAMES utf8mb4 */;
-
---
--- Base de datos: `bd_crud_jsp`
---
+-- Creación de la base de datos
+CREATE DATABASE IF NOT EXISTS `bd_crud_jsp` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+USE `bd_crud_jsp`;
 
 -- --------------------------------------------------------
 
 --
--- Estructura de tabla para la tabla `articulos`
+-- Estructura de tabla para la tabla `clientes`
 --
 
-CREATE TABLE `articulos` (
-  `id` int(11) NOT NULL,
-  `descripcion` varchar(100) NOT NULL,
-  `marca` varchar(100) NOT NULL,
-  `modelo` varchar(100) NOT NULL
+CREATE TABLE `clientes` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `dni` varchar(20) NOT NULL,
+  `nombres` varchar(100) NOT NULL,
+  `apellidos` varchar(100) NOT NULL,
+  `direccion` varchar(200) DEFAULT NULL,
+  PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
---
--- Volcado de datos para la tabla `articulos`
---
-
-INSERT INTO `articulos` (`id`, `descripcion`, `marca`, `modelo`) VALUES
-(1, 'Lavadora', 'LG', 'TY45LAV'),
-(2, 'Cocina', 'phillips', 'FG76WW');
-
 -- --------------------------------------------------------
 
 --
--- Estructura de tabla para la tabla `estudiantes`
+-- Estructura de tabla para la tabla `productos`
 --
 
-CREATE TABLE `estudiantes` (
-  `id` int(11) NOT NULL,
+CREATE TABLE `productos` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
   `nombre` varchar(100) NOT NULL,
-  `correo` varchar(100) NOT NULL,
-  `carrera` varchar(100) NOT NULL
+  `precio` double NOT NULL,
+  `stock` int(11) NOT NULL,
+  PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
---
--- Volcado de datos para la tabla `estudiantes`
---
-
-INSERT INTO `estudiantes` (`id`, `nombre`, `correo`, `carrera`) VALUES
-(1, 'Juan Pérez', 'juan@gmail.com', 'Sistemas'),
-(2, 'María López', 'maria@gmail.com', 'Administración');
+-- --------------------------------------------------------
 
 --
--- Índices para tablas volcadas
+-- Estructura de tabla para la tabla `facturas`
 --
 
---
--- Indices de la tabla `articulos`
---
-ALTER TABLE `articulos`
-  ADD PRIMARY KEY (`id`);
+CREATE TABLE `facturas` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `id_cliente` int(11) NOT NULL,
+  `fecha` varchar(50) NOT NULL,
+  `total` double NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `fk_factura_cliente` (`id_cliente`),
+  CONSTRAINT `fk_factura_cliente` FOREIGN KEY (`id_cliente`) REFERENCES `clientes` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
 
 --
--- Indices de la tabla `estudiantes`
---
-ALTER TABLE `estudiantes`
-  ADD PRIMARY KEY (`id`);
-
---
--- AUTO_INCREMENT de las tablas volcadas
+-- Estructura de tabla para la tabla `detalle_factura`
 --
 
---
--- AUTO_INCREMENT de la tabla `articulos`
---
-ALTER TABLE `articulos`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+CREATE TABLE `detalle_factura` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `id_factura` int(11) NOT NULL,
+  `id_producto` int(11) NOT NULL,
+  `cantidad` int(11) NOT NULL,
+  `precio_venta` double NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `fk_detalle_factura` (`id_factura`),
+  KEY `fk_detalle_producto` (`id_producto`),
+  CONSTRAINT `fk_detalle_factura` FOREIGN KEY (`id_factura`) REFERENCES `facturas` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_detalle_producto` FOREIGN KEY (`id_producto`) REFERENCES `productos` (`id`) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
 
 --
--- AUTO_INCREMENT de la tabla `estudiantes`
+-- Volcado de datos de prueba para la tabla `clientes`
 --
-ALTER TABLE `estudiantes`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
-COMMIT;
 
-/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
-/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
-/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+INSERT INTO `clientes` (`dni`, `nombres`, `apellidos`, `direccion`) VALUES
+('12345678', 'Juan', 'Pérez', 'Av. Siempreviva 742'),
+('87654321', 'María', 'López', 'Calle Falsa 123');
+
+--
+-- Volcado de datos de prueba para la tabla `productos`
+--
+
+INSERT INTO `productos` (`nombre`, `precio`, `stock`) VALUES
+('Laptop Dell Inspiron', 1500.50, 10),
+('Mouse Inalámbrico Logitech', 25.00, 50),
+('Teclado Mecánico', 85.00, 30),
+('Monitor Samsung 24 pulgadas', 200.00, 20);

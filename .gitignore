@@ -1,0 +1,19 @@
+# NetBeans specific #
+nbproject/private/
+build/
+nbbuild/
+dist/
+nbdist/
+nbactions.xml
+nb-configuration.xml
+.netbeans_automatic_build
+.netbeans_update_resources
+
+# Compiled class files #
+*.class
+
+# Log files #
+*.log
+
+# Database files (opcional, por si no quieres subir la BD local) #
+# *.sql
