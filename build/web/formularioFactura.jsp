@@ -12,10 +12,16 @@
             <h1 class="mb-4 text-center">Formulario de Factura</h1>
 
             <c:if test="${not empty sessionScope.mensajeError}">
-                <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                    ${mensajeError}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                </div>
+                <script>
+                    document.addEventListener("DOMContentLoaded", function() {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error',
+                            text: '${mensajeError}',
+                            confirmButtonText: 'Aceptar'
+                        });
+                    });
+                </script>
                 <c:remove var="mensajeError" scope="session"/>
             </c:if>
 
@@ -118,7 +124,7 @@
                                                     <td>${item.precioVenta}</td>
                                                     <td>${item.cantidad * item.precioVenta}</td>
                                                     <td>
-                                                        <button type="submit" name="accion" value="QuitarProducto_${loop.index}" class="btn btn-danger btn-sm" formnovalidate>Quitar</button>
+                                                        <button type="button" name="accion" value="QuitarProducto_${loop.index}" class="btn btn-danger btn-sm" onclick="confirmarAccionFormulario(this, '¿Quitar producto?', 'El producto será removido de la factura.', false)">Quitar</button>
                                                     </td>
                                                 </tr>
                                             </c:forEach>
@@ -129,8 +135,8 @@
                                 <div class="d-flex flex-column align-items-end mt-3">
                                     <h3 class="text-primary mb-3">Total a Pagar: S/ ${sessionScope.totalPagar}</h3>
                                     <div class="d-flex gap-2">
-                                        <a href="FacturaServlet?accion=cancelar" class="btn btn-secondary">Cancelar</a>
-                                        <button type="submit" name="accion" value="${sessionScope.accionFactura}" class="btn btn-primary btn-lg shadow">Guardar Factura</button>
+                                        <a href="FacturaServlet?accion=cancelar" class="btn btn-secondary" onclick="confirmarEnlace(event, this.href, '¿Cancelar factura?', 'Se perderán todos los datos no guardados.')">Cancelar</a>
+                                        <button type="button" name="accion" value="${sessionScope.accionFactura}" class="btn btn-primary btn-lg shadow" onclick="confirmarAccionFormulario(this, '¿Guardar factura?', '¿Estás seguro de que deseas guardar esta factura?', true)">Guardar Factura</button>
                                     </div>
                                 </div>
                             </div>
@@ -140,5 +146,54 @@
             </form>
         </div>
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+        <script>
+            function confirmarEnlace(event, url, titulo, texto) {
+                event.preventDefault();
+                Swal.fire({
+                    title: titulo,
+                    text: texto,
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#3085d6',
+                    cancelButtonColor: '#d33',
+                    confirmButtonText: 'Sí, continuar',
+                    cancelButtonText: 'Cancelar'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        window.location.href = url;
+                    }
+                });
+            }
+
+            function confirmarAccionFormulario(boton, titulo, texto, requiereValidacion) {
+                let form = boton.closest('form');
+                
+                if (requiereValidacion && !form.checkValidity()) {
+                    form.reportValidity();
+                    return;
+                }
+
+                Swal.fire({
+                    title: titulo,
+                    text: texto,
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#3085d6',
+                    cancelButtonColor: '#d33',
+                    confirmButtonText: 'Sí, continuar',
+                    cancelButtonText: 'Cancelar'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        let inputHidden = document.createElement('input');
+                        inputHidden.type = 'hidden';
+                        inputHidden.name = boton.name;
+                        inputHidden.value = boton.value;
+                        form.appendChild(inputHidden);
+                        form.submit();
+                    }
+                });
+            }
+        </script>
     </body>
 </html>

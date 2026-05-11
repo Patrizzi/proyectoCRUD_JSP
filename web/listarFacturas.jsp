@@ -38,7 +38,7 @@
                                 <td>S/ ${factura.total}</td>
                                 <td>
                                     <a href="FacturaServlet?accion=editar&idFactura=${factura.id}" class="btn btn-warning btn-sm">Editar</a>
-                                    <a href="FacturaServlet?accion=eliminar&idFactura=${factura.id}" class="btn btn-danger btn-sm" onclick="return confirm('¿Seguro que desea eliminar esta factura?');">Eliminar</a>
+                                    <a href="FacturaServlet?accion=eliminar&idFactura=${factura.id}" class="btn btn-danger btn-sm" onclick="confirmarEnlace(event, this.href, '¿Eliminar factura?', '¡No podrás revertir esto!')">Eliminar</a>
                                 </td>
                             </tr>
                         </c:forEach>
@@ -47,5 +47,25 @@
             </div>
         </div>
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+        <script>
+            function confirmarEnlace(event, url, titulo, texto) {
+                event.preventDefault();
+                Swal.fire({
+                    title: titulo,
+                    text: texto,
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#d33',
+                    cancelButtonColor: '#3085d6',
+                    confirmButtonText: 'Sí, continuar',
+                    cancelButtonText: 'Cancelar'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        window.location.href = url;
+                    }
+                });
+            }
+        </script>
     </body>
 </html>
